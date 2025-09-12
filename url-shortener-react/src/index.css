@@ -1,0 +1,31 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap");
+@import "tailwindcss";
+
+@import "tailwindcss";
+
+@import "tailwindcss";
+
+/* Define your theme tokens */
+@theme {
+  --color-navbar: #ffffff;
+  --color-btn: #3364F7;
+  --color-link: #2a5bd7;
+
+  --font-roboto: "Roboto", sans-serif;
+  --font-montserrat: "Montserrat", sans-serif;
+
+  --shadow-custom: 0 0 15px rgba(0, 0, 0, 0.3);
+  --shadow-right: 10px 0px 10px -5px rgba(0, 0, 0, 0.3);
+
+  --bg-custom-gradient: linear-gradient(to right, #3b82f6, #9333ea);
+  --bg-custom-gradient-2: linear-gradient(to left, #3b82f6, #f43f5e);
+  --bg-card-gradient: linear-gradient(to right, #38b2ac, #4299e1);
+}
+
+/* Optional: define utility classes for custom gradients */
+@layer utilities {
+  .bg-custom-gradient { background-image: var(--bg-custom-gradient); }
+  .bg-custom-gradient-2 { background-image: var(--bg-custom-gradient-2); }
+  .bg-card-gradient { background-image: var(--bg-card-gradient); }
+}
