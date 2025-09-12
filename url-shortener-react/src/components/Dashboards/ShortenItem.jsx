@@ -1,13 +1,11 @@
 import dayjs from "dayjs";
 import React, { useEffect, useState } from "react";
-import CopyToClipboard from "react-copy-to-clipboard";
-import { FaExternalLinkAlt, FaRegCalendarAlt, FaLink } from "react-icons/fa";
+import { FaExternalLinkAlt, FaRegCalendarAlt } from "react-icons/fa";
 import { IoCopy } from "react-icons/io5";
 import { LiaCheckSolid } from "react-icons/lia";
 import { MdAnalytics, MdOutlineAdsClick } from "react-icons/md";
 import api from "../../api/api";
 import { Link, useNavigate } from "react-router-dom";
-import { Hourglass } from "react-loader-spinner";
 import Graph from "./Graph";
 import { useStoreContext } from "../../contextApi/Context";
 
@@ -25,6 +23,17 @@ const ShortenItem = ({ originalUrl, shortUrl, clickCount, createdDate }) => {
     ""
   );
 
+  // 📌 Copy handler (native Clipboard API)
+  const handleCopy = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000); // reset after 2s
+    } catch (err) {
+      console.error("Copy failed", err);
+    }
+  };
+
   const analyticsHandler = (shortUrl) => {
     if (!analyticToggle) {
       setSelectedUrl(shortUrl);
@@ -35,8 +44,6 @@ const ShortenItem = ({ originalUrl, shortUrl, clickCount, createdDate }) => {
   const fetchMyShortUrl = async () => {
     setLoader(true);
     try {
-      // console.log(selectedUrl,"selectedUrl");
-      
       const { data } = await api.get(
         `/api/urls/analytics/${selectedUrl}?startDate=2024-01-01T00:00:00&endDate=2025-12-31T23:59:59`,
         {
@@ -56,6 +63,7 @@ const ShortenItem = ({ originalUrl, shortUrl, clickCount, createdDate }) => {
       setLoader(false);
     }
   };
+
   useEffect(() => {
     if (selectedUrl) {
       fetchMyShortUrl();
@@ -87,21 +95,21 @@ const ShortenItem = ({ originalUrl, shortUrl, clickCount, createdDate }) => {
 
         {/* Buttons */}
         <div className="flex gap-3">
-          <CopyToClipboard
-            onCopy={() => setIsCopied(true)}
-            text={`${
-              import.meta.env.VITE_REACT_FRONT_END_URL + "/s/" + `${shortUrl}`
-            }`}
+          <button
+            onClick={() =>
+              handleCopy(
+                import.meta.env.VITE_REACT_FRONT_END_URL + "/s/" + `${shortUrl}`
+              )
+            }
+            className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-blue-600 text-white px-4 py-2 rounded-lg shadow hover:opacity-90 transition"
           >
-            <button className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-blue-600 text-white px-4 py-2 rounded-lg shadow hover:opacity-90 transition">
-              {isCopied ? "Copied" : "Copy"}
-              {isCopied ? (
-                <LiaCheckSolid className="text-md" />
-              ) : (
-                <IoCopy className="text-md" />
-              )}
-            </button>
-          </CopyToClipboard>
+            {isCopied ? "Copied" : "Copy"}
+            {isCopied ? (
+              <LiaCheckSolid className="text-md" />
+            ) : (
+              <IoCopy className="text-md" />
+            )}
+          </button>
 
           <button
             onClick={() => analyticsHandler(shortUrl)}
@@ -140,14 +148,9 @@ const ShortenItem = ({ originalUrl, shortUrl, clickCount, createdDate }) => {
         <div className="border-t border-slate-200 pt-6">
           {loader ? (
             <div className="min-h-[250px] flex justify-center items-center">
+              {/* Simple loader (CSS animation) */}
               <div className="flex flex-col items-center gap-2">
-                <Hourglass
-                  visible={true}
-                  height="50"
-                  width="50"
-                  ariaLabel="hourglass-loading"
-                  colors={["#306cce", "#72a1ed"]}
-                />
+                <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
                 <p className="text-slate-600">Loading Analytics...</p>
               </div>
             </div>
